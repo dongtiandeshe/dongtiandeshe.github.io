@@ -1,0 +1,778 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/icon.ico">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="冬天的蛇">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Bug 记录：React 组件通过 ref 调用 show 后 UI 不更新一、背景 组件 A：通过 useImperativeHandle 向父组件暴露 show &#x2F; hide 方法。show 内部发送请求，请求成功后 setData 更新自身状态，渲染内容随之变化。 父组件 B：列表渲染多个组件 A，通过 ref 回调将实例收集到 Map 中：1desensitizationRefs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="React 组件通过 ref 调用 &#96;show&#96; 后 UI 不更新">
+<meta property="og:url" content="https://dongtiandeshe.github.io/2026/10/09/React%20%E7%BB%84%E4%BB%B6%E9%80%9A%E8%BF%87%20ref%20%E8%B0%83%E7%94%A8%20%60show%60%20%E5%90%8E%20UI%20%E4%B8%8D%E6%9B%B4%E6%96%B0/index.html">
+<meta property="og:site_name" content="冬天的蛇小站">
+<meta property="og:description" content="Bug 记录：React 组件通过 ref 调用 show 后 UI 不更新一、背景 组件 A：通过 useImperativeHandle 向父组件暴露 show &#x2F; hide 方法。show 内部发送请求，请求成功后 setData 更新自身状态，渲染内容随之变化。 父组件 B：列表渲染多个组件 A，通过 ref 回调将实例收集到 Map 中：1desensitizationRefs">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-10-09T02:57:00.000Z">
+<meta property="article:modified_time" content="2026-10-09T03:01:35.932Z">
+<meta property="article:author" content="冬天的蛇">
+<meta property="article:tag" content="React">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>React 组件通过 ref 调用 `show` 后 UI 不更新 - 冬天的蛇小站</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"dongtiandeshe.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":"#"},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>冬天的蛇</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">React 组件通过 ref 调用 `show` 后 UI 不更新</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-10-09 10:57" pubdate>
+          2026年10月9日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          1.6k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          14 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">React 组件通过 ref 调用 `show` 后 UI 不更新</h1>
+            
+              <p id="updated-time" class="note note-info" style="">
+                
+                  
+                    本文最后更新于 2026年10月9日 上午
+                  
+                
+              </p>
+            
+            
+              <div class="markdown-body">
+                
+                <h1 id="Bug-记录：React-组件通过-ref-调用-show-后-UI-不更新"><a href="#Bug-记录：React-组件通过-ref-调用-show-后-UI-不更新" class="headerlink" title="Bug 记录：React 组件通过 ref 调用 show 后 UI 不更新"></a>Bug 记录：React 组件通过 ref 调用 <code>show</code> 后 UI 不更新</h1><h2 id="一、背景"><a href="#一、背景" class="headerlink" title="一、背景"></a>一、背景</h2><ul>
+<li><strong>组件 A</strong>：通过 <code>useImperativeHandle</code> 向父组件暴露 <code>show</code> &#x2F; <code>hide</code> 方法。<code>show</code> 内部发送请求，请求成功后 <code>setData</code> 更新自身状态，渲染内容随之变化。</li>
+<li><strong>父组件 B</strong>：列表渲染多个组件 A，通过 <code>ref</code> 回调将实例收集到 <code>Map</code> 中：<figure class="highlight tsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs tsx">desensitizationRefs.<span class="hljs-property">current</span>.<span class="hljs-title function_">set</span>(<span class="hljs-string">`<span class="hljs-subst">$&#123;item?.cid&#125;</span>-contact`</span>, ref);<br></code></pre></td></tr></table></figure>
+然后在某个时机遍历 <code>Map</code> 调用所有组件 A 的 <code>show</code> 或 <code>hide</code>：<figure class="highlight tsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs tsx"><span class="hljs-title class_">Array</span>.<span class="hljs-title function_">from</span>(desensitizationRefs.<span class="hljs-property">current</span>.<span class="hljs-title function_">values</span>()).<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">ref</span>) =&gt;</span><br>  isShowSensitive ? ref?.<span class="hljs-property">hide</span>?.() : ref?.<span class="hljs-property">show</span>?.()<br>);<br></code></pre></td></tr></table></figure></li>
+</ul>
+<h2 id="二、问题现象"><a href="#二、问题现象" class="headerlink" title="二、问题现象"></a>二、问题现象</h2><ul>
+<li>调用 <code>show()</code> 后，请求<strong>成功发送并返回</strong>。</li>
+<li>组件 A 内部 <code>setData</code> <strong>确实执行</strong>（日志打印 <code>setData from show: ...</code>）。</li>
+<li>组件 A <strong>也重新渲染了</strong>（日志打印 <code>A render</code>）。</li>
+<li>但最终 UI <strong>没有变化</strong>，仍然显示旧数据。</li>
+<li>进一步观察 <code>A render</code> 打印了<strong>两次</strong>：<ul>
+<li>第一次：数据是<strong>新数据</strong> ✅</li>
+<li>第二次：数据又变回<strong>旧数据</strong> ❌</li>
+</ul>
+</li>
+</ul>
+<h2 id="三、排查过程"><a href="#三、排查过程" class="headerlink" title="三、排查过程"></a>三、排查过程</h2><ol>
+<li><p><strong>确认请求与 setState</strong><br>在 <code>show</code> 内加日志：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;show called&#x27;</span>);<br><span class="hljs-title function_">fetch</span>(...).<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">res</span> =&gt;</span> &#123;<br>  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;setData from show:&#x27;</span>, res);<br>  <span class="hljs-title function_">setData</span>(res);<br>&#125;);<br></code></pre></td></tr></table></figure>
+<p>日志显示请求成功，<code>setData</code> 被调用。</p>
+</li>
+<li><p><strong>确认组件是否被卸载重挂载</strong><br>在组件 A 内加：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> &#123;<br>  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;A mounted&#x27;</span>);<br>  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;A unmounted&#x27;</span>);<br>&#125;, []);<br></code></pre></td></tr></table></figure>
+<p>结果：<strong>没有打印 <code>A unmounted</code></strong>，说明组件 A 没有被卸载，排除重挂载导致状态重置。</p>
+</li>
+<li><p><strong>在组件 A 的 render 中打印数据</strong>  </p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;A render, data =&#x27;</span>, data);<br></code></pre></td></tr></table></figure>
+<p>发现 <code>A render</code> 两次，第一次新数据，第二次旧数据。</p>
+</li>
+<li><p><strong>定位覆盖来源</strong><br>在组件 A 内发现存在一个同步 props 到 state 的 <code>useEffect</code>（下称 <code>sync effect</code>）：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> &#123;<br>  <span class="hljs-title function_">setData</span>(props.<span class="hljs-property">xxx</span>);<br>&#125;, [props.<span class="hljs-property">xxx</span>]);<br></code></pre></td></tr></table></figure>
+<p>日志显示：<code>setData from show</code> 之后，紧接着又打印了 <code>sync effect, props = ...</code>，然后 <code>A render</code> 第二次出现旧数据。</p>
+</li>
+</ol>
+<h2 id="四、根因分析"><a href="#四、根因分析" class="headerlink" title="四、根因分析"></a>四、根因分析</h2><h3 id="1-直接原因：sync-effect-覆盖了新数据"><a href="#1-直接原因：sync-effect-覆盖了新数据" class="headerlink" title="1. 直接原因：sync effect 覆盖了新数据"></a>1. 直接原因：<code>sync effect</code> 覆盖了新数据</h3><p>组件 A 内部的 <code>sync effect</code> 在 <code>props.xxx</code> 变化时，会把 <code>props.xxx</code> 写回 <code>data</code>。<br><code>show()</code> 请求成功后 <code>setData(newData)</code> → render 第一次（新数据）→ 随后 <code>sync effect</code> 触发 <code>setData(props.xxx)</code> → render 第二次（旧数据）。</p>
+<h3 id="2-为什么-sync-effect-会被触发？"><a href="#2-为什么-sync-effect-会被触发？" class="headerlink" title="2. 为什么 sync effect 会被触发？"></a>2. 为什么 <code>sync effect</code> 会被触发？</h3><p>父组件 B 渲染组件 A 时，传入的 props 包含<strong>内联数组字面量</strong>：</p>
+<figure class="highlight tsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs tsx">value=&#123;[item.<span class="hljs-property">protectiveManagerName</span>, item.<span class="hljs-property">protectiveManagerTel</span>]&#125;<br>code=&#123;[<span class="hljs-string">&#x27;00110003&#x27;</span>, <span class="hljs-string">&#x27;00110004&#x27;</span>]&#125;<br>id=&#123;[item.<span class="hljs-property">protectiveManagerId</span>, item.<span class="hljs-property">protectiveManagerId</span>]&#125;<br></code></pre></td></tr></table></figure>
+
+<p>在 JavaScript 中，<strong>数组&#x2F;对象字面量每次执行都会创建一个全新的对象</strong>：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">[<span class="hljs-number">1</span>, <span class="hljs-number">2</span>] === [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>]   <span class="hljs-comment">// false</span><br></code></pre></td></tr></table></figure>
+
+<p>React 的 <code>useEffect</code> &#x2F; <code>useMemo</code> &#x2F; <code>memo</code> 等依赖比较使用的是 <code>Object.is</code>（≈ <code>===</code>）。<br>因此父组件 B 每次重渲染，这些数组的<strong>引用都变了</strong>，导致组件 A 的 <code>sync effect</code> 依赖变化 → 每次都执行 → 覆盖新数据。</p>
+<h3 id="3-为什么原始值不会有这个问题？"><a href="#3-为什么原始值不会有这个问题？" class="headerlink" title="3. 为什么原始值不会有这个问题？"></a>3. 为什么原始值不会有这个问题？</h3><p>原始值（string、number、boolean）按<strong>值</strong>比较：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-string">&#x27;abc&#x27;</span> === <span class="hljs-string">&#x27;abc&#x27;</span>   <span class="hljs-comment">// true</span><br></code></pre></td></tr></table></figure>
+<p>所以如果传递的是字符串或数字，依赖不会变，<code>sync effect</code> 不会触发，问题就不会出现。</p>
+<h2 id="五、解决方案"><a href="#五、解决方案" class="headerlink" title="五、解决方案"></a>五、解决方案</h2><blockquote>
+<p>目标：<strong>让传给组件 A 的 props 引用保持稳定</strong>，从而使组件 A 的 <code>sync effect</code> 依赖不变，不再覆盖 <code>show()</code> 请求回来的新数据。</p>
+</blockquote>
+<h3 id="方案一：useMemo-包住整段列表（推荐，改动最小）"><a href="#方案一：useMemo-包住整段列表（推荐，改动最小）" class="headerlink" title="方案一：useMemo 包住整段列表（推荐，改动最小）"></a>方案一：<code>useMemo</code> 包住整段列表（推荐，改动最小）</h3><p>在父组件 B 中，将列表 JSX 用 <code>useMemo</code> 缓存，依赖只写 <code>[data?.list]</code>：</p>
+<figure class="highlight tsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><code class="hljs tsx"><span class="hljs-keyword">const</span> listContent = <span class="hljs-title function_">useMemo</span>(<span class="hljs-function">() =&gt;</span> &#123;<br>  <span class="hljs-keyword">if</span> (!(data?.<span class="hljs-property">list</span>?.<span class="hljs-property">length</span> &gt; <span class="hljs-number">0</span>)) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Empty</span> /&gt;</span></span>;<br><br>  <span class="hljs-keyword">return</span> (<br>    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Row</span> <span class="hljs-attr">gutter</span>=<span class="hljs-string">&#123;24&#125;</span>&gt;</span></span><br><span class="language-xml">      &#123;data.list.map((item: any) =&gt; (</span><br><span class="language-xml">        <span class="hljs-tag">&lt;<span class="hljs-name">Col</span> <span class="hljs-attr">span</span>=<span class="hljs-string">&#123;8&#125;</span> <span class="hljs-attr">key</span>=<span class="hljs-string">&#123;item.id&#125;</span>&gt;</span></span><br><span class="language-xml">          <span class="hljs-tag">&lt;<span class="hljs-name">Card</span>&gt;</span></span><br><span class="language-xml">            &#123;item?.protectiveManagerName &amp;&amp; item?.protectiveManagerTel ? (</span><br><span class="language-xml">              <span class="hljs-tag">&lt;<span class="hljs-name">组件A</span></span></span><br><span class="hljs-tag"><span class="language-xml">                <span class="hljs-attr">type</span>=<span class="hljs-string">&#123;2&#125;</span></span></span><br><span class="hljs-tag"><span class="language-xml">                <span class="hljs-attr">value</span>=<span class="hljs-string">&#123;[item.protectiveManagerName,</span> <span class="hljs-attr">item.protectiveManagerTel</span>]&#125;</span></span><br><span class="hljs-tag"><span class="language-xml">                <span class="hljs-attr">code</span>=<span class="hljs-string">&#123;[</span>&#x27;<span class="hljs-attr">00110003</span>&#x27;, &#x27;<span class="hljs-attr">00110004</span>&#x27;]&#125;</span></span><br><span class="hljs-tag"><span class="language-xml">                <span class="hljs-attr">id</span>=<span class="hljs-string">&#123;[item.protectiveManagerId,</span> <span class="hljs-attr">item.protectiveManagerId</span>]&#125;</span></span><br><span class="hljs-tag"><span class="language-xml">                <span class="hljs-attr">ref</span>=<span class="hljs-string">&#123;(ref)</span> =&gt;</span> &#123;</span><br><span class="language-xml">                  if (ref) &#123;</span><br><span class="language-xml">                    desensitizationRefs.current.set(</span><br><span class="language-xml">                      `$&#123;item?.cid&#125;-protectiveManager`,</span><br><span class="language-xml">                      ref</span><br><span class="language-xml">                    );</span><br><span class="language-xml">                  &#125; else &#123;</span><br><span class="language-xml">                    desensitizationRefs.current.delete(</span><br><span class="language-xml">                      `$&#123;item?.cid&#125;-protectiveManager`</span><br><span class="language-xml">                    );</span><br><span class="language-xml">                  &#125;</span><br><span class="language-xml">                &#125;&#125;</span><br><span class="language-xml">              /&gt;</span><br><span class="language-xml">            ) : (</span><br><span class="language-xml">              <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>无信息<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span><br><span class="language-xml">            )&#125;</span><br><span class="language-xml">          <span class="hljs-tag">&lt;/<span class="hljs-name">Card</span>&gt;</span></span><br><span class="language-xml">        <span class="hljs-tag">&lt;/<span class="hljs-name">Col</span>&gt;</span></span><br>      ))&#125;<br>    &lt;/<span class="hljs-title class_">Row</span>&gt;<br>  );<br>&#125;, [data?.<span class="hljs-property">list</span>]);<br></code></pre></td></tr></table></figure>
+
+<p><strong>原理</strong>：只要 <code>data.list</code> 引用不变，<code>useMemo</code> 返回上次缓存的 JSX，组件 A 收到的数组引用不变，<code>sync effect</code> 不触发。</p>
+<h3 id="方案二：抽取-ItemCard-组件-React-memo"><a href="#方案二：抽取-ItemCard-组件-React-memo" class="headerlink" title="方案二：抽取 ItemCard 组件 + React.memo"></a>方案二：抽取 <code>ItemCard</code> 组件 + <code>React.memo</code></h3><p>将列表项抽成独立组件，并用 <code>memo</code> 自定义比较函数忽略 <code>registerRef</code>：</p>
+<figure class="highlight tsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><code class="hljs tsx"><span class="hljs-comment">// ItemCard 必须定义在父组件外部！</span><br><span class="hljs-keyword">const</span> <span class="hljs-title class_">ItemCard</span> = <span class="hljs-title function_">memo</span>(<br>  <span class="hljs-function">(<span class="hljs-params">&#123; item, registerRef &#125;: <span class="hljs-built_in">any</span></span>) =&gt;</span> (<br>    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Col</span> <span class="hljs-attr">span</span>=<span class="hljs-string">&#123;8&#125;</span>&gt;</span></span><br><span class="language-xml">      <span class="hljs-tag">&lt;<span class="hljs-name">Card</span>&gt;</span></span><br><span class="language-xml">        &#123;item?.protectiveManagerName &amp;&amp; item?.protectiveManagerTel ? (</span><br><span class="language-xml">          <span class="hljs-tag">&lt;<span class="hljs-name">组件A</span></span></span><br><span class="hljs-tag"><span class="language-xml">            <span class="hljs-attr">type</span>=<span class="hljs-string">&#123;2&#125;</span></span></span><br><span class="hljs-tag"><span class="language-xml">            <span class="hljs-attr">value</span>=<span class="hljs-string">&#123;[item.protectiveManagerName,</span> <span class="hljs-attr">item.protectiveManagerTel</span>]&#125;</span></span><br><span class="hljs-tag"><span class="language-xml">            <span class="hljs-attr">code</span>=<span class="hljs-string">&#123;[</span>&#x27;<span class="hljs-attr">00110003</span>&#x27;, &#x27;<span class="hljs-attr">00110004</span>&#x27;]&#125;</span></span><br><span class="hljs-tag"><span class="language-xml">            <span class="hljs-attr">id</span>=<span class="hljs-string">&#123;[item.protectiveManagerId,</span> <span class="hljs-attr">item.protectiveManagerId</span>]&#125;</span></span><br><span class="hljs-tag"><span class="language-xml">            <span class="hljs-attr">ref</span>=<span class="hljs-string">&#123;registerRef&#125;</span></span></span><br><span class="hljs-tag"><span class="language-xml">          /&gt;</span></span><br><span class="language-xml">        ) : (</span><br><span class="language-xml">          <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>无信息<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span><br><span class="language-xml">        )&#125;</span><br><span class="language-xml">      <span class="hljs-tag">&lt;/<span class="hljs-name">Card</span>&gt;</span></span><br>    &lt;/<span class="hljs-title class_">Col</span>&gt;<br>  ),<br>  <span class="hljs-function">(<span class="hljs-params">prev, next</span>) =&gt;</span> prev.<span class="hljs-property">item</span> === next.<span class="hljs-property">item</span>   <span class="hljs-comment">// 只比较 item，忽略 registerRef</span><br>);<br><span class="hljs-title class_">ItemCard</span>.<span class="hljs-property">displayName</span> = <span class="hljs-string">&#x27;ItemCard&#x27;</span>;<br></code></pre></td></tr></table></figure>
+
+<p>父组件中使用：</p>
+<figure class="highlight tsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs tsx">&#123;data.<span class="hljs-property">list</span>.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">item</span>: <span class="hljs-built_in">any</span></span>) =&gt;</span> (<br>  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ItemCard</span></span></span><br><span class="hljs-tag"><span class="language-xml">    <span class="hljs-attr">key</span>=<span class="hljs-string">&#123;item.id&#125;</span></span></span><br><span class="hljs-tag"><span class="language-xml">    <span class="hljs-attr">item</span>=<span class="hljs-string">&#123;item&#125;</span></span></span><br><span class="hljs-tag"><span class="language-xml">    <span class="hljs-attr">registerRef</span>=<span class="hljs-string">&#123;(ref:</span> <span class="hljs-attr">any</span>) =&gt;</span> &#123;</span><br><span class="language-xml">      if (ref) desensitizationRefs.current.set(`$&#123;item?.cid&#125;-protectiveManager`, ref);</span><br><span class="language-xml">      else desensitizationRefs.current.delete(`$&#123;item?.cid&#125;-protectiveManager`);</span><br><span class="language-xml">    &#125;&#125;</span><br><span class="language-xml">  /&gt;</span><br>))&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>注意</strong>：<code>ItemCard</code> 不能定义在父组件函数体内部，否则每次 render 都会创建新组件类型，导致卸载重挂载，<code>memo</code> 失效。</p>
+<h3 id="方案三：useRef-缓存-props-引用（较复杂，不推荐）"><a href="#方案三：useRef-缓存-props-引用（较复杂，不推荐）" class="headerlink" title="方案三：useRef 缓存 props 引用（较复杂，不推荐）"></a>方案三：<code>useRef</code> 缓存 props 引用（较复杂，不推荐）</h3><p>在父组件中维护一个 <code>propsCacheRef</code>，按 <code>cid</code> + 关键字段缓存 props 对象，字段未变时复用同一引用。</p>
+<h2 id="六、其他注意事项"><a href="#六、其他注意事项" class="headerlink" title="六、其他注意事项"></a>六、其他注意事项</h2><ol>
+<li><p><strong>循环调用 <code>show</code> &#x2F; <code>hide</code> 应放在 <code>useEffect</code> 中</strong>，不要在 render 期间执行：</p>
+<figure class="highlight tsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> &#123;<br>  <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">from</span>(desensitizationRefs.<span class="hljs-property">current</span>.<span class="hljs-title function_">values</span>()).<span class="hljs-title function_">forEach</span>(<span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">ref</span>: <span class="hljs-built_in">any</span></span>) =&gt;</span> &#123;<br>    isShowSensitive ? ref?.<span class="hljs-property">hide</span>?.() : ref?.<span class="hljs-property">show</span>?.();<br>  &#125;);<br>&#125;, [isShowSensitive]);<br></code></pre></td></tr></table></figure>
+</li>
+<li><p><strong><code>key</code> 必须稳定且唯一</strong>，建议使用 <code>item.cid</code> 或 <code>item.id</code>，避免重复。</p>
+</li>
+<li><p><strong><code>data.list</code> 本身引用要稳定</strong>，避免每次 <code>setData</code> 都重建整个 list：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-title function_">setData</span>(&#123; ...data, <span class="hljs-attr">list</span>: newList &#125;);   <span class="hljs-comment">// 只在真正变化时替换</span><br></code></pre></td></tr></table></figure>
+</li>
+<li><p><strong><code>useImperativeHandle</code> 的依赖数组要完整</strong>，若 <code>show</code> &#x2F; <code>hide</code> 内部依赖了 props 或 state，需放入依赖数组，否则闭包会过期。</p>
+</li>
+<li><p><strong>React UMD global 报错</strong>：在 ES module 中使用 <code>React.memo</code> 等 <code>React.xxx</code> 时，必须 <code>import React from &#39;react&#39;</code>；或改为按需导入 <code>import &#123; memo &#125; from &#39;react&#39;</code>。</p>
+</li>
+</ol>
+<h2 id="七、经验总结"><a href="#七、经验总结" class="headerlink" title="七、经验总结"></a>七、经验总结</h2><table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>依赖比较机制</td>
+<td>React 使用 <code>Object.is</code> 比较依赖，数组&#x2F;对象按引用比较，原始值按值比较</td>
+</tr>
+<tr>
+<td>内联字面量的坑</td>
+<td><code>value=&#123;[a, b]&#125;</code>、<code>style=&#123;&#123;&#125;&#125;</code>、内联函数等每次 render 都是新引用</td>
+</tr>
+<tr>
+<td><code>memo</code> 浅比较</td>
+<td>默认浅比较 props，内联函数&#x2F;对象会导致 <code>memo</code> 失效，需自定义比较函数</td>
+</tr>
+<tr>
+<td>组件定义位置</td>
+<td><code>memo</code> 组件必须定义在父组件外部，否则每次 render 重建组件类型</td>
+</tr>
+<tr>
+<td>状态同步 effect</td>
+<td>谨慎使用 <code>useEffect(() =&gt; setState(props), [props])</code>，容易覆盖内部状态</td>
+</tr>
+<tr>
+<td>副作用位置</td>
+<td>请求、循环调用 ref 方法等副作用应放在 <code>useEffect</code> 或事件回调中，不要在 render 期间执行</td>
+</tr>
+</tbody></table>
+<p><strong>一句话总结</strong>：<br>父组件内联的数组字面量导致每次 render 引用变化，触发了子组件内部的 props→state 同步 effect，把 <code>show()</code> 请求回来的新数据覆盖成了旧值。通过 <code>useMemo</code> 缓存列表 JSX 或 <code>memo</code> 抽离列表项，保持 props 引用稳定，即可根治。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/Bug%E8%AE%B0%E5%BD%95/" class="category-chain-item">Bug记录</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/React/" class="print-no-link">#React</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>React 组件通过 ref 调用 `show` 后 UI 不更新</div>
+      <div>https://dongtiandeshe.github.io/2026/10/09/React 组件通过 ref 调用 `show` 后 UI 不更新/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>冬天的蛇</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年10月9日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/11/18/claude%20code%20CLI%E5%8D%87%E7%BA%A7%E8%B8%A9%E5%9D%91%E7%AC%94%E8%AE%B0/" title="Claude Code CLI 升级踩坑笔记">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">Claude Code CLI 升级踩坑笔记</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/10/09/React%20%E9%94%99%E8%AF%AF%E5%A4%84%E7%90%86%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" title="React 错误处理学习笔记：ErrorBoundary 与 errorElement">
+                        <span class="hidden-mobile">React 错误处理学习笔记：ErrorBoundary 与 errorElement</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+  
+  
+    <article id="comments" lazyload>
+      
+  <div id="valine"></div>
+  <script type="text/javascript">
+    Fluid.utils.loadComments('#valine', function() {
+      Fluid.utils.createScript('https://lib.baomitu.com/valine/1.5.1/Valine.min.js', function() {
+        var options = Object.assign(
+          {"appId":"3iHBK2u4azUJPkF61mSmeWUj-gzGzoHsz","appKey":"CHfhfnPF9YxqALqSJwq5NUgm","path":"window.location.pathname","placeholder":null,"avatar":"retro","meta":["nick","mail","link"],"requiredFields":[],"pageSize":10,"lang":"zh-CN","highlight":true,"recordIP":false,"serverURLs":"","emojiCDN":null,"emojiMaps":null,"enableQQ":false},
+          {
+            el: "#valine",
+            path: window.location.pathname
+          }
+        )
+        new Valine(options);
+        Fluid.utils.waitElementVisible('#valine .vcontent', () => {
+          var imgSelector = '#valine .vcontent img:not(.vemoji)';
+          Fluid.plugins.imageCaption(imgSelector);
+          Fluid.plugins.fancyBox(imgSelector);
+        })
+      });
+    });
+  </script>
+  <noscript>Please enable JavaScript to view the comments</noscript>
+
+
+    </article>
+  
+
+
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

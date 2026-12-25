@@ -1,0 +1,739 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/icon.ico">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="冬天的蛇">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="JavaScript异步操作异步操作异步操作的概念异步操作是指在程序执行过程中，某些操作的执行时间不确定，可能会在未来的某个时间点完成。异步操作通常是通过回调函数或Promise对象来处理的。 异步操作的优点异步操作的优点包括：  提高程序的响应速度：异步操作可以在后台执行，不会阻塞主线程，从而提高程序的响应速度。 避免阻塞主线程：异步操作可以在后台执行，不会阻塞主线程，从而避免了阻塞主线程的问题">
+<meta property="og:type" content="article">
+<meta property="og:title" content="JavaScript异步操作">
+<meta property="og:url" content="https://dongtiandeshe.github.io/2025/02/13/JavaScript%E5%BC%82%E6%AD%A5%E6%93%8D%E4%BD%9C/index.html">
+<meta property="og:site_name" content="冬天的蛇小站">
+<meta property="og:description" content="JavaScript异步操作异步操作异步操作的概念异步操作是指在程序执行过程中，某些操作的执行时间不确定，可能会在未来的某个时间点完成。异步操作通常是通过回调函数或Promise对象来处理的。 异步操作的优点异步操作的优点包括：  提高程序的响应速度：异步操作可以在后台执行，不会阻塞主线程，从而提高程序的响应速度。 避免阻塞主线程：异步操作可以在后台执行，不会阻塞主线程，从而避免了阻塞主线程的问题">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-02-13T00:19:38.000Z">
+<meta property="article:modified_time" content="2026-03-20T00:17:13.442Z">
+<meta property="article:author" content="冬天的蛇">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>JavaScript异步操作 - 冬天的蛇小站</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"dongtiandeshe.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":"#"},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>冬天的蛇</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">JavaScript异步操作</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-02-13 08:19" pubdate>
+          2025年2月13日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          17 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">JavaScript异步操作</h1>
+            
+              <p id="updated-time" class="note note-info" style="">
+                
+                  
+                    本文最后更新于 2026年3月20日 早上
+                  
+                
+              </p>
+            
+            
+              <div class="markdown-body">
+                
+                <h1 id="JavaScript异步操作"><a href="#JavaScript异步操作" class="headerlink" title="JavaScript异步操作"></a>JavaScript异步操作</h1><h2 id="异步操作"><a href="#异步操作" class="headerlink" title="异步操作"></a>异步操作</h2><h3 id="异步操作的概念"><a href="#异步操作的概念" class="headerlink" title="异步操作的概念"></a>异步操作的概念</h3><p>异步操作是指在程序执行过程中，某些操作的执行时间不确定，可能会在未来的某个时间点完成。异步操作通常是通过回调函数或Promise对象来处理的。</p>
+<h3 id="异步操作的优点"><a href="#异步操作的优点" class="headerlink" title="异步操作的优点"></a>异步操作的优点</h3><p>异步操作的优点包括：</p>
+<ol>
+<li>提高程序的响应速度：异步操作可以在后台执行，不会阻塞主线程，从而提高程序的响应速度。</li>
+<li>避免阻塞主线程：异步操作可以在后台执行，不会阻塞主线程，从而避免了阻塞主线程的问题。</li>
+<li>简化代码：异步操作可以通过回调函数或Promise对象来处理，从而简化了代码。</li>
+</ol>
+<h3 id="异步操作的缺点"><a href="#异步操作的缺点" class="headerlink" title="异步操作的缺点"></a>异步操作的缺点</h3><p>异步操作的缺点包括：</p>
+<ol>
+<li>代码可读性差：异步操作的代码可读性差，需要使用回调函数或Promise对象来处理，从而导致代码可读性差。</li>
+<li>代码复杂度高：异步操作的代码复杂度高，需要使用回调函数或Promise对象来处理，从而导致代码复杂度高。</li>
+<li>错误处理困难：异步操作的错误处理困难，需要使用回调函数或Promise对象来处理，从而导致错误处理困难。</li>
+</ol>
+<h3 id="异步操作的使用场景"><a href="#异步操作的使用场景" class="headerlink" title="异步操作的使用场景"></a>异步操作的使用场景</h3><p>异步操作的使用场景包括：</p>
+<ol>
+<li>网络请求：异步操作可以用于网络请求，例如Ajax请求。</li>
+<li>文件操作：异步操作可以用于文件操作，例如读取文件。</li>
+<li>定时器：异步操作可以用于定时器，例如setTimeout和setInterval。</li>
+<li>事件监听：异步操作可以用于事件监听，例如addEventListener。</li>
+</ol>
+<h3 id="异步操作的实现方式"><a href="#异步操作的实现方式" class="headerlink" title="异步操作的实现方式"></a>异步操作的实现方式</h3><p>异步操作的实现方式包括：</p>
+<ol>
+<li>回调函数：回调函数是异步操作的实现方式之一，通过回调函数来处理异步操作的结果。</li>
+<li>Promise对象：Promise对象是异步操作的实现方式之一，通过Promise对象来处理异步操作的结果。  </li>
+<li>async&#x2F;await：async&#x2F;await是异步操作的实现方式之一，通过async&#x2F;await来处理异步操作的结果。  </li>
+<li>Generator函数：Generator函数是异步操作的实现方式之一，通过Generator函数来处理异步操作的结果。</li>
+</ol>
+<h2 id="回调函数"><a href="#回调函数" class="headerlink" title="回调函数"></a>回调函数</h2><p>回调函数就是一个函数作为参数传递给另一个函数，当这个函数执行完后，再执行回调函数。<br>回调函数的缺点：厄运金字塔  </p>
+<h2 id="Promise"><a href="#Promise" class="headerlink" title="Promise"></a>Promise</h2><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">let</span> promise = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function">(<span class="hljs-params">resolve,reject</span>) =&gt;</span> &#123;<br>    <span class="hljs-comment">//异步操作</span><br>    <span class="hljs-keyword">if</span>(异步操作成功)&#123;<br>        <span class="hljs-title function_">resolve</span>(value);<br>    &#125;<br>&#125;)<br></code></pre></td></tr></table></figure>
+
+<p>上面是promise构造器的语法，传递给new Promise的函数叫做执行器。当new Promise创建时，执行器会立即执行。<br>执行器(executor)函数接收两个参数：resolve和reject。都是JavaScript自身提供的函数。<br>当executor函数获取结果后，都应该调用resolve或reject函数。   </p>
+<ul>
+<li>resolve(value)：异步操作成功时调用，将异步操作的结果作为参数传递出去。</li>
+<li>reject(error)：异步操作失败时调用，将异步操作的错误作为参数传递出去。</li>
+</ul>
+<p>由new Promise创建的对象promise对象具有以下内部属性：        </p>
+<ul>
+<li>[[PromiseState]]：Promise对象的状态，有三种可能的值：pending、fulfilled、rejected。</li>
+<li>[[PromiseResult]]：Promise对象的结果，初始值为undefined。<br>以上属性在调用resolve(value)的时候结果变为value，状态变为fulfilled<br>在调用reject(error)的时候结果变为error，状态变为rejected。</li>
+</ul>
+<p>executor只能执行一次resolve或者reject函数，后面的都会被忽略。同样reslove和reject函数只接收一个参数，其余参数都会被忽略。    </p>
+<ol>
+<li>then()、catch()<br>怎么对对象的状态和结果进行操作呢？这就需要then()和catch()方法了。</li>
+</ol>
+<ul>
+<li>then方法接收两个函数作为参数，第一个函数是Promise对象的状态变为fulfilled时调用，第二个函数是Promise对象的状态变为rejected时调用。         </li>
+<li>只对fulfilled感兴趣的话，可以只传入一个函数作为参数，第二个函数可以省略。<code>then(resolve()=&gt;&#123;&#125;)</code>。</li>
+<li>只对rejected感兴趣的话，可以使用catch方法。<code>catch(reject()=&gt;&#123;&#125;)</code>。<code>catch(f)</code>相当于<code>then(null,f)</code>。</li>
+</ul>
+<ol start="2">
+<li>finlly()<br>finnly()方法用于指定不管Promise对象最后状态如何，都会执行的操作。该方法是ES2018引入的标准。就像一个清洁工。</li>
+</ol>
+<p>实例：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-comment">//加载脚本的函数</span><br><span class="hljs-keyword">function</span> <span class="hljs-title function_">loadScript</span>(<span class="hljs-params">src, callback</span>) &#123;<br>  <span class="hljs-keyword">let</span> script = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;script&#x27;</span>);<br>  script.<span class="hljs-property">src</span> = src;<br><br>  script.<span class="hljs-property">onload</span> = <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">callback</span>(<span class="hljs-literal">null</span>, script);<br>  script.<span class="hljs-property">onerror</span> = <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">callback</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`Script load error for <span class="hljs-subst">$&#123;src&#125;</span>`</span>));<br><br>  <span class="hljs-variable language_">document</span>.<span class="hljs-property">head</span>.<span class="hljs-title function_">append</span>(script);<br>&#125;<br></code></pre></td></tr></table></figure>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-comment">//使用Promise的写法</span><br><span class="hljs-keyword">function</span> <span class="hljs-title function_">loadScript</span>(<span class="hljs-params">src</span>) &#123;<br>  <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function">(<span class="hljs-params">resolve, reject</span>) =&gt;</span> &#123;<br>    <span class="hljs-keyword">let</span> script = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#x27;script&#x27;</span>);<br>    script.<span class="hljs-property">src</span> = src;<br>    script.<span class="hljs-property">onload</span> = <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">resolve</span>(script);<br>    script.<span class="hljs-property">onerror</span> = <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">reject</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`Script load error for <span class="hljs-subst">$&#123;src&#125;</span>`</span>));<br>    <span class="hljs-variable language_">document</span>.<span class="hljs-property">head</span>.<span class="hljs-title function_">append</span>(script);<br>  &#125;);<br>&#125;<br><br><span class="hljs-comment">//用法  </span><br><span class="hljs-keyword">let</span> promise = <span class="hljs-title function_">loadScript</span>(<span class="hljs-string">&quot;https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.11/lodash.js&quot;</span>);<br><br>promise.<span class="hljs-title function_">then</span>(<br>  <span class="hljs-function"><span class="hljs-params">script</span> =&gt;</span> <span class="hljs-title function_">alert</span>(<span class="hljs-string">`<span class="hljs-subst">$&#123;script.src&#125;</span> is loaded!`</span>),<br>  <span class="hljs-function"><span class="hljs-params">error</span> =&gt;</span> <span class="hljs-title function_">alert</span>(<span class="hljs-string">`Error: <span class="hljs-subst">$&#123;error.message&#125;</span>`</span>)<br>);<br><br>promise.<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">script</span> =&gt;</span> <span class="hljs-title function_">alert</span>(<span class="hljs-string">&#x27;Another handler...&#x27;</span>));<br></code></pre></td></tr></table></figure>
+<h3 id="Promise的链式调用"><a href="#Promise的链式调用" class="headerlink" title="Promise的链式调用"></a>Promise的链式调用</h3><p>Promise的链式调用是指在一个Promise对象的then方法中返回另一个Promise对象，然后再在这个Promise对象的then方法中返回另一个Promise对象，以此类推，直到返回一个非Promise对象。这样可以将多个异步操作串联起来，实现更复杂的逻辑。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-comment">//链式调用</span><br><span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">resolve, reject</span>) &#123;<br><br>  <span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">resolve</span>(<span class="hljs-number">1</span>), <span class="hljs-number">1000</span>); <span class="hljs-comment">// (*)</span><br><br>&#125;).<span class="hljs-title function_">then</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">result</span>) &#123; <span class="hljs-comment">// (**)</span><br><br>  <span class="hljs-title function_">alert</span>(result); <span class="hljs-comment">// 1</span><br>  <span class="hljs-keyword">return</span> result * <span class="hljs-number">2</span>;<br><br>&#125;).<span class="hljs-title function_">then</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">result</span>) &#123; <span class="hljs-comment">// (***)</span><br><br>  <span class="hljs-title function_">alert</span>(result); <span class="hljs-comment">// 2</span><br>  <span class="hljs-keyword">return</span> result * <span class="hljs-number">2</span>;<br><br>&#125;).<span class="hljs-title function_">then</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">result</span>) &#123;<br><br>  <span class="hljs-title function_">alert</span>(result); <span class="hljs-comment">// 4</span><br>  <span class="hljs-keyword">return</span> result * <span class="hljs-number">2</span>;<br><br>&#125;);<br></code></pre></td></tr></table></figure>
+<p>另外，将多个then加到promise上面不是链式调用，而是并行调用。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">resolve, reject</span>) &#123;<br>  <span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">resolve</span>(<span class="hljs-number">1</span>), <span class="hljs-number">1000</span>);<br>&#125;)  <br><br>promise.<span class="hljs-title function_">then</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">result</span>) &#123;<br>  <span class="hljs-title function_">alert</span>(result); <span class="hljs-comment">// 1</span><br>  <span class="hljs-keyword">return</span> result * <span class="hljs-number">2</span>;<br>&#125;);<br><br>promise.<span class="hljs-title function_">then</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">result</span>) &#123;<br>  <span class="hljs-title function_">alert</span>(result); <span class="hljs-comment">// 1</span><br>  <span class="hljs-keyword">return</span> result * <span class="hljs-number">2</span>;<br>&#125;);<br><br>promise.<span class="hljs-title function_">then</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">result</span>) &#123;<br>  <span class="hljs-title function_">alert</span>(result); <span class="hljs-comment">// 1</span><br>  <span class="hljs-keyword">return</span> result * <span class="hljs-number">2</span>;<br>&#125;);<br></code></pre></td></tr></table></figure>
+<p>promise的处理程序.then、.catch、.finally都是异步的。  </p>
+<h3 id="使用promise进行错误处理"><a href="#使用promise进行错误处理" class="headerlink" title="使用promise进行错误处理"></a>使用promise进行错误处理</h3><p>promise链在错误处理中十分强大，捕获所有错误的最简单的方法是，将.catch()加到链尾。</p>
+<ul>
+<li>隐性try…catch<br>  promise的执行器和then&#x2F;catch中的代码都会被try…catch包裹。如果发生异常，会被catch捕获，并被视为reject进行处理。   <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function">(<span class="hljs-params">resolve, reject</span>) =&gt;</span> &#123;<br>  <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Whoops!&quot;</span>);<br>&#125;).<span class="hljs-title function_">catch</span>(alert); <span class="hljs-comment">// Error: Whoops!</span><br><br><br><span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function">(<span class="hljs-params">resolve, reject</span>) =&gt;</span> &#123;<br>  <span class="hljs-title function_">reject</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Whoops!&quot;</span>));<br>&#125;).<span class="hljs-title function_">catch</span>(alert); <span class="hljs-comment">// Error: Whoops!</span><br></code></pre></td></tr></table></figure>
+  以上两种写法效果相同。</li>
+</ul>
+<p>如果promise出现了错误，被catch捕获，但是catch里面也出现了错误，那么就会被下一个catch捕获。这叫再次抛出错误。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function">(<span class="hljs-params">resolve, reject</span>) =&gt;</span> &#123;<br>  <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Whoops!&quot;</span>);<br>&#125;)      <br>.<span class="hljs-title function_">catch</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">error</span>) &#123;<br>  <span class="hljs-title function_">alert</span>(<span class="hljs-string">&quot;The error is handled, continue normally&quot;</span>); <span class="hljs-comment">// 错误被捕获，继续正常执行</span><br>  <span class="hljs-keyword">throw</span> error; <span class="hljs-comment">// 再次抛出错误      </span><br>&#125;)  <br>.<span class="hljs-title function_">catch</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params">error</span>) &#123;<br>  <span class="hljs-title function_">alert</span>(<span class="hljs-string">`The second error handler is also executed: <span class="hljs-subst">$&#123;error&#125;</span>`</span>); <span class="hljs-comment">// 错误被捕获，继续正常执行         </span><br>&#125;)  <br></code></pre></td></tr></table></figure>
+<h3 id="静态方法"><a href="#静态方法" class="headerlink" title="静态方法"></a>静态方法</h3><ul>
+<li>all()<br>  等待所有的promise都被resolve，才会返回结果。     </li>
+<li>allSettled()<br>  等待所有的promise都被resolve或reject，才会返回结果。</li>
+<li>any()<br>  只要有一个promise被resolve，就会返回结果。</li>
+<li>race()<br>  只要有一个promise被resolve或reject，就会返回结果。</li>
+<li>resolve()<br>  用结果值value创建一个resolved的promise对象。</li>
+<li>reject()<br>  用结果值reason创建一个rejected的promise对象。</li>
+</ul>
+<h2 id="async-await"><a href="#async-await" class="headerlink" title="async&#x2F;await"></a>async&#x2F;await</h2><p>async&#x2F;await是基于promise的语法糖。<br>async放在函数前面，表示该函数始终返回promise，其他值将自动被包装在一个resolved的promise中。<br>await只能放在async函数中。让 JavaScript 引擎等待直到 promise 完成（settle）并返回结果。期间引擎会去执行其他任务。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">f</span>(<span class="hljs-params"></span>) &#123;<br>  <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;<br>&#125;   <br><span class="hljs-string">``</span><span class="hljs-string">`   </span><br><span class="hljs-string">等同于：</span><br><span class="hljs-string">`</span><span class="hljs-string">``</span>js<br><span class="hljs-keyword">function</span> <span class="hljs-title function_">f</span>(<span class="hljs-params"></span>) &#123;<br>  <span class="hljs-keyword">return</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>(<span class="hljs-number">1</span>);<br>&#125;<br><span class="hljs-string">``</span><span class="hljs-string">`   </span><br><span class="hljs-string">`</span><span class="hljs-string">``</span>js<br><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">f</span>(<span class="hljs-params"></span>) &#123;<br>  <span class="hljs-keyword">let</span> promise = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function">(<span class="hljs-params">resolve, reject</span>) =&gt;</span> &#123;<br>    <span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">resolve</span>(<span class="hljs-string">&quot;done!&quot;</span>), <span class="hljs-number">1000</span>)<br>  &#125;);   <br>  <span class="hljs-keyword">let</span> result = <span class="hljs-keyword">await</span> promise; <span class="hljs-comment">// 等待promise完成并返回结果</span><br>  <span class="hljs-title function_">alert</span>(result); <span class="hljs-comment">// &quot;done!&quot;     过一秒后才会执行改语句</span><br>&#125; <br><span class="hljs-string">``</span><span class="hljs-string">`   </span><br><span class="hljs-string">当出现错误时，会抛出异常，需要使用try...catch来捕获。</span><br><span class="hljs-string">`</span><span class="hljs-string">``</span>js<br><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">f</span>(<span class="hljs-params"></span>) &#123;<br>  <span class="hljs-keyword">try</span> &#123;<br>    <span class="hljs-keyword">let</span> response = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&#x27;/no-user-here&#x27;</span>);<br>    <span class="hljs-keyword">let</span> user = <span class="hljs-keyword">await</span> response.<span class="hljs-title function_">json</span>();<br>  &#125; <span class="hljs-keyword">catch</span>(err) &#123;<br>    <span class="hljs-comment">// 捕获到 fetch 和 response.json 中的错误</span><br>    <span class="hljs-title function_">alert</span>(err);<br>  &#125;<br>&#125; <br><span class="hljs-title function_">f</span>();<br><span class="hljs-string">``</span><span class="hljs-string">`   </span><br><span class="hljs-string">如果有error发生，执行控制权会交到catch块。如果没有try...catch，error会被抛出。</span><br><span class="hljs-string">`</span><span class="hljs-string">``</span>js<br><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">f</span>(<span class="hljs-params"></span>) &#123;<br>  <span class="hljs-keyword">let</span> response = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&#x27;/no-user-here&#x27;</span>);<br>  <span class="hljs-keyword">let</span> user = <span class="hljs-keyword">await</span> response.<span class="hljs-title function_">json</span>(); <span class="hljs-comment">// 这里会报错</span><br>&#125; <br><span class="hljs-title function_">f</span>();    <br><span class="hljs-comment">// 可以使用.catch()来捕获error</span><br><span class="hljs-title function_">f</span>().<span class="hljs-title function_">catch</span>(alert);<br></code></pre></td></tr></table></figure>
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/JavaScript/" class="category-chain-item">JavaScript</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>JavaScript异步操作</div>
+      <div>https://dongtiandeshe.github.io/2025/02/13/JavaScript异步操作/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>冬天的蛇</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年2月13日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2025/03/21/%E6%AF%8F%E5%A4%A9%E5%AD%A6%E4%B9%A0%E4%B8%80%E4%B8%AA%E6%8F%92%E4%BB%B6%E4%B9%8Btailwind-merge/" title="每天学习一个插件之tailwind merge">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">每天学习一个插件之tailwind merge</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/02/10/JavaScript%E9%AB%98%E7%BA%A7%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1-%E7%AC%AC4%E7%89%88-%E7%AC%AC%E4%B8%89%E7%AB%A0/" title="JavaScript高级程序设计(第4版)-第三章">
+                        <span class="hidden-mobile">JavaScript高级程序设计(第4版)-第三章</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+  
+  
+    <article id="comments" lazyload>
+      
+  <div id="valine"></div>
+  <script type="text/javascript">
+    Fluid.utils.loadComments('#valine', function() {
+      Fluid.utils.createScript('https://lib.baomitu.com/valine/1.5.1/Valine.min.js', function() {
+        var options = Object.assign(
+          {"appId":"3iHBK2u4azUJPkF61mSmeWUj-gzGzoHsz","appKey":"CHfhfnPF9YxqALqSJwq5NUgm","path":"window.location.pathname","placeholder":null,"avatar":"retro","meta":["nick","mail","link"],"requiredFields":[],"pageSize":10,"lang":"zh-CN","highlight":true,"recordIP":false,"serverURLs":"","emojiCDN":null,"emojiMaps":null,"enableQQ":false},
+          {
+            el: "#valine",
+            path: window.location.pathname
+          }
+        )
+        new Valine(options);
+        Fluid.utils.waitElementVisible('#valine .vcontent', () => {
+          var imgSelector = '#valine .vcontent img:not(.vemoji)';
+          Fluid.plugins.imageCaption(imgSelector);
+          Fluid.plugins.fancyBox(imgSelector);
+        })
+      });
+    });
+  </script>
+  <noscript>Please enable JavaScript to view the comments</noscript>
+
+
+    </article>
+  
+
+
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
